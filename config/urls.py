@@ -11,6 +11,7 @@ urlpatterns = [
     path('api/',include("meter_readings.urls")),
     path('api/',include("complaints.urls")),
     path('api/',include("billing.urls")),
+    path('api/',include("announcements.urls")),
 
     path(
     "media/<path:path>",

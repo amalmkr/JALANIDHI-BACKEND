@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     'billing',
     'complaints',
     'corsheaders',
+    'announcements'
 ]
 
 MIDDLEWARE = [
