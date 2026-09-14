@@ -33,6 +33,7 @@ class Complaint(models.Model):
     location=models.CharField(max_length=255)
     complaint_details=models.TextField()
     created_at=models.DateTimeField(auto_now_add=True)
+    image=models.ImageField(upload_to="complaints/", null=True,blank=True)
 
     def __str__(self):
         return f"{self.complaint_type}-{self.mobile_number}"
