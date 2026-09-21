@@ -48,11 +48,52 @@ class PaymentSerializer(serializers.ModelSerializer):
         payment=Payment.objects.create(**validated_data)
 
         if payment.payment_status=="SUCCESS":
-            payment.bill.is_paid=True
-            payment.bill.save()
+            bill = payment.bill
+            bill.is_paid=True
+            bill.save()
 
         return payment
-            
 
 
+
+class BillSearchSerializer(serializers.ModelSerializer):
+    consumer_name = serializers.CharField(source="connection.user.name")
+    consumer_number = serializers.CharField(source="connection.consumer_number")
+    mobile_number = serializers.CharField(source="connection.user.mobile_number")
+    area = serializers.CharField(source="connection.area")
+
+    previous_reading = serializers.DecimalField(
+        source="meter_reading.previous_reading",
+        max_digits=10,
+        decimal_places=2
+    )
+
+    current_reading = serializers.DecimalField(
+        source="meter_reading.current_reading",
+        max_digits=10,
+        decimal_places=2
+    )
+
+    water_used = serializers.DecimalField(
+        source="meter_reading.water_used",
+        max_digits=10,
+        decimal_places=2
+    )
+
+    class Meta:
+        model = Bill
+        fields = [
+            "id",
+            "bill_number",
+            "consumer_name",
+            "consumer_number",
+            "mobile_number",
+            "area",
+            "previous_reading",
+            "current_reading",
+            "water_used",
+            "bill_month",
+            "amount",
+            "is_paid",
+        ]
 

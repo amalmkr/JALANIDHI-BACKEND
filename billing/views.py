@@ -3,7 +3,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 
-from .serializers import BillSerializer,PaymentSerializer
+from .serializers import BillSerializer,PaymentSerializer,BillSearchSerializer
 from .models import Payment,Bill
 
 
@@ -106,4 +106,37 @@ class Paymentdetails(APIView):
             return Response(serializer.data)
         return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
     
-   
+
+class BillSearchView(APIView):
+
+    def get(self, request):
+
+        consumer_number = request.query_params.get("consumer_number")
+        mobile_number = request.query_params.get("mobile_number")
+
+        if not consumer_number and not mobile_number:
+            return Response(
+                {"error": "Please provide consumer number or mobile number"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+                # takes the 1st database row by month revised
+        if consumer_number:
+            bill = Bill.objects.filter(
+                connection__consumer_number=consumer_number
+            ).order_by("-created_at").first()
+
+        else:
+            bill = Bill.objects.filter(
+                connection__user__mobile_number=mobile_number
+            ).order_by("-created_at").first()
+
+        if not bill:
+            return Response(
+                {"error": "Bill not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = BillSearchSerializer(bill)
+
+        return Response(serializer.data)
+    
