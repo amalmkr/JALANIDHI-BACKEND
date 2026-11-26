@@ -53,7 +53,48 @@ CSRF_COOKIE_SECURE = os.getenv(
 
 
 
-# Application definition
+# CORS_ALLOWED_ORIGINS may be a comma-separated string from the environment.
+# Fall back to a hardcoded list if the env var is not set.
+_default_cors = [
+    "https://jalanidhi-website.vercel.app",
+    "http://localhost:5173",
+]
+_cors_env = os.getenv("CORS_ALLOWED_ORIGINS")
+CORS_ALLOWED_ORIGINS = (
+    _default_cors
+    if _cors_env is None
+    else [o.strip() for o in _cors_env.split(",") if o.strip()]
+)
+
+# ---------------------------------------------------------------------------
+# Production security hardening
+# ---------------------------------------------------------------------------
+
+# HSTS (set SECURE_HSTS_SECONDS in the environment on Render)
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+
+# Ensure all connections are HTTPS
+SECURE_SSL_REDIRECT = (
+    os.getenv("SECURE_SSL_REDIRECT", "False") == "True"
+)
+
+# Secure-only session/ CSRF cookies
+SESSION_COOKIE_SECURE = (
+    os.getenv("SESSION_COOKIE_SECURE", "False") == "True"
+)
+CSRF_COOKIE_SECURE = (
+    os.getenv("CSRF_COOKIE_SECURE", "False") == "True"
+)
+
+# Browser security headers
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+# HSTS only applies once a real key is set in production
+if SECURE_HSTS_SECONDS > 0:
+    SECURE_HSTS_PRELOAD = True
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
 INSTALLED_APPS = [
     'django.contrib.admin',

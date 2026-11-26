@@ -1,0 +1,55 @@
+# Render config for jalanidhi-backend
+#
+# Deploy in two steps:
+#  1. Add your MySQL database service on Render, copy the internal
+#     connection string into the backend service's environment variables.
+#  2. Connect this repo to a Render Web Service.
+#
+# Render auto-detects Python (requirements.txt) and runs:
+#   pip install -r requirements.txt
+#   gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+#
+# The start command below keeps that default gunicorn invocation
+# for the Web Service, and runs database migrations as the entry step.
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1) Web Service  (your Django backend)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: jalanidhi-backend
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: "python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        sync: false        # paste your production key (use envVar due to security)
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+      - key: ALLOWED_HOSTS
+        value: "your-render-app.onrender.com,www.yourdomain.com"
+
+  # ---------------------------------------------------------------------------
+  # 2) MySQL Database service (enable this first, then link the web service)
+  # ---------------------------------------------------------------------------
+  # - type: mysql
+  #   name: jalanidhi-db
+  #   database: jalanidhi
+  #   user: jalanidhi_user
+  #   password: (render sets this automatically; copy it into the web service above)
