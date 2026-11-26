@@ -29,29 +29,15 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG','False')=='True'
 
-ALLOWED_HOSTS = ['*']
-
-CORS_ALLOWED_ORIGINS = [
-    "https://jalanidhi-website.vercel.app",
-    "http://localhost:5173",
-]
-
-SECURE_SSL_REDIRECT = os.getenv(
-    'SECURE_SSL_REDIRECT',
-    'False'
-) == 'True'
-
-SESSION_COOKIE_SECURE = os.getenv(
-    'SESSION_COOKIE_SECURE',
-    'False'
-) == 'True'
-
-CSRF_COOKIE_SECURE = os.getenv(
-    'CSRF_COOKIE_SECURE',
-    'False'
-) == 'True'
-
-
+# ALLOWED_HOSTS may be a comma-separated string from the environment.
+# Render requires this to match the app's URL/edge hostname.
+_default_hosts = ["*"]
+_hosts_env = os.getenv("ALLOWED_HOSTS")
+ALLOWED_HOSTS = (
+    _default_hosts
+    if _hosts_env is None
+    else [o.strip() for o in _hosts_env.split(",") if o.strip()]
+)
 
 # CORS_ALLOWED_ORIGINS may be a comma-separated string from the environment.
 # Fall back to a hardcoded list if the env var is not set.
